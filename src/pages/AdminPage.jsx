@@ -6,9 +6,11 @@ import {
   deleteProduct,
   getOrders,
   getProducts,
+  STATUS_LABELS,
   updateOrderStatus,
   updateProduct,
 } from '../api/api';
+import { getFriendlyError } from '../utils/errors';
 import { formatPrice } from '../utils/format';
 
 const FORM_VACIO = {
@@ -50,7 +52,7 @@ const AdminPage = () => {
       })
       .catch((err) => {
         if (activo) {
-          setError(err.message);
+          setError(getFriendlyError(err, 'No pudimos cargar los datos.'));
         }
       })
       .finally(() => {
@@ -106,7 +108,7 @@ const AdminPage = () => {
       limpiarFormulario();
       setRecarga((valor) => valor + 1);
     } catch (err) {
-      setError(err.message);
+      setError(getFriendlyError(err, 'No pudimos guardar el producto.'));
     } finally {
       setGuardando(false);
     }
@@ -132,7 +134,7 @@ const AdminPage = () => {
       setError(
         err.status === 409
           ? 'No se puede eliminar: el producto tiene pedidos asociados.'
-          : err.message
+          : getFriendlyError(err, 'No pudimos eliminar el producto.')
       );
     } finally {
       setEliminandoId(null);
@@ -148,9 +150,9 @@ const AdminPage = () => {
       setPedidos((actuales) =>
         actuales.map((pedido) => (pedido.id === id ? actualizado : pedido))
       );
-      setMensaje(`Pedido #${id} actualizado a ${estado}.`);
+      setMensaje(`Pedido #${id} actualizado a ${STATUS_LABELS[estado] ?? estado}.`);
     } catch (err) {
-      setError(err.message);
+      setError(getFriendlyError(err, 'No pudimos actualizar el pedido.'));
     } finally {
       setActualizandoId(null);
     }
@@ -405,6 +407,7 @@ const AdminPage = () => {
                 pedidos={pedidos}
                 onStatusChange={handleEstado}
                 actualizandoId={actualizandoId}
+                mostrarCliente
               />
             )}
           </>

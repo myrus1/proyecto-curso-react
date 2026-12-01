@@ -13,8 +13,8 @@ const ProductosPage = () => {
           <div>
             <h1 className="page-title">Productos</h1>
             <p className="page-subtitle">
-              Catálogo conectado a <code>/api/productos</code>. Buscá por nombre
-              o ID y filtrá por categoría.
+              Buscá por nombre o número, y filtrá por categoría para encontrar
+              lo que necesitás.
             </p>
           </div>
         </div>

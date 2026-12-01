@@ -8,13 +8,14 @@ const links = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/productos', label: 'Productos' },
   { to: '/categorias', label: 'Categorías' },
-  { to: '/pedidos', label: 'Pedidos' },
+  { to: '/pedidos', label: 'Mis pedidos' },
+  { to: '/usuario', label: 'Mi cuenta' },
   { to: '/admin', label: 'Administración' },
 ];
 
 const Navbar = () => {
   const [abierto, setAbierto] = useState(false);
-  const { userId, logout } = useUser();
+  const { logout } = useUser();
   const { clearCart } = useContext(CartContext);
   const navigate = useNavigate();
 
@@ -59,7 +60,6 @@ const Navbar = () => {
         </ul>
 
         <div className="nav-actions">
-          <span className="user-pill">Usuario #{userId}</span>
           <CartWidget onClick={cerrar} />
           <button type="button" className="btn btn--ghost btn--sm" onClick={handleSalir}>
             Salir

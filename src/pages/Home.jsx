@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../componentes/layout/Layout';
 import ItemList from '../componentes/ItemList/ItemList';
 import { getProducts } from '../api/api';
+import { getFriendlyError } from '../utils/errors';
 
 const Home = () => {
   const [productos, setProductos] = useState([]);
@@ -21,7 +22,7 @@ const Home = () => {
       })
       .catch((err) => {
         if (activo) {
-          setError(err.message);
+          setError(getFriendlyError(err, 'No pudimos cargar los últimos productos.'));
         }
       })
       .finally(() => {
@@ -43,9 +44,9 @@ const Home = () => {
             <p className="eyebrow">TalentoShop · Tecnología</p>
             <h1 className="hero-title">Stock real, pedidos claros.</h1>
             <p className="hero-text">
-              Catálogo de tecnología conectado a una API REST en Java. Cada
-              compra valida el stock, lo descuenta y queda registrada en tu
-              historial con su estado.
+              Tecnología con disponibilidad actualizada y seguimiento de cada
+              compra. Elegí tus productos, confirmá el pedido y seguí su estado
+              desde tu cuenta.
             </p>
             <div className="hero-actions">
               <Link to="/productos" className="btn btn--primary">
@@ -81,17 +82,14 @@ const Home = () => {
 
           {error && (
             <div className="alert alert--error" role="alert">
-              No se pudieron cargar los últimos productos: {error}
+              {error}
             </div>
           )}
 
           {!cargando && !error && productos.length === 0 && (
             <div className="empty-state">
               <h2>Todavía no hay productos</h2>
-              <p>Agregá el primero desde la administración.</p>
-              <Link to="/admin" className="btn btn--primary">
-                Ir a administración
-              </Link>
+              <p>Volvé pronto, estamos preparando el catálogo.</p>
             </div>
           )}
 

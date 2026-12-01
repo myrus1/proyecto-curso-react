@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ItemList from '../ItemList/ItemList';
 import { getProducts } from '../../api/api';
+import { getFriendlyError } from '../../utils/errors';
 
 const ItemListContainer = ({ categoriaInicial = '' }) => {
   const [productos, setProductos] = useState([]);
@@ -20,7 +21,7 @@ const ItemListContainer = ({ categoriaInicial = '' }) => {
         }
       } catch (err) {
         if (activo) {
-          setError(err.message);
+          setError(getFriendlyError(err, 'No pudimos cargar los productos.'));
         }
       } finally {
         if (activo) {
@@ -61,8 +62,7 @@ const ItemListContainer = ({ categoriaInicial = '' }) => {
   if (error) {
     return (
       <div className="alert alert--error" role="alert">
-        No se pudieron cargar los productos: {error}. Verificá que la API esté
-        corriendo en el puerto 8080.
+        {error}
       </div>
     );
   }
@@ -71,7 +71,7 @@ const ItemListContainer = ({ categoriaInicial = '' }) => {
     <div>
       <div className="toolbar">
         <div className="field">
-          <label htmlFor="busqueda-producto">Buscar por nombre o ID</label>
+          <label htmlFor="busqueda-producto">Buscar por nombre o número</label>
           <input
             id="busqueda-producto"
             className="input"
@@ -107,7 +107,7 @@ const ItemListContainer = ({ categoriaInicial = '' }) => {
       {filtrados.length === 0 ? (
         <div className="empty-state" style={{ marginTop: '1rem' }}>
           <h2>Sin resultados</h2>
-          <p>Probá con otro nombre, ID o categoría.</p>
+          <p>Probá con otro nombre, número o categoría.</p>
         </div>
       ) : (
         <ItemList productos={filtrados} />

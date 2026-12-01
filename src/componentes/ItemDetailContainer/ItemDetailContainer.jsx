@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ItemDetail from '../ItemDetail/ItemDetail';
 import { getProductById } from '../../api/api';
+import { getFriendlyError } from '../../utils/errors';
 
 const ItemDetailContainer = ({ id }) => {
   const [producto, setProducto] = useState(null);
@@ -22,7 +23,7 @@ const ItemDetailContainer = ({ id }) => {
           setError(
             err.status === 404
               ? 'El producto solicitado no existe.'
-              : `No se pudo cargar el producto: ${err.message}`
+              : getFriendlyError(err, 'No pudimos cargar el producto.')
           );
         }
       } finally {

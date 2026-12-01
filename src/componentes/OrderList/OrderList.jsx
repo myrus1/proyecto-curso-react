@@ -1,7 +1,7 @@
 import { ORDER_STATUSES, STATUS_LABELS } from '../../api/api';
 import { formatDate, formatPrice, statusClass } from '../../utils/format';
 
-const OrderList = ({ pedidos, onStatusChange, actualizandoId }) => {
+const OrderList = ({ pedidos, onStatusChange, actualizandoId, mostrarCliente = false }) => {
   if (pedidos.length === 0) {
     return null;
   }
@@ -14,7 +14,7 @@ const OrderList = ({ pedidos, onStatusChange, actualizandoId }) => {
             <div>
               <h2>Pedido #{pedido.id}</h2>
               <div className="order-meta">
-                <span>Usuario #{pedido.userId}</span>
+                {mostrarCliente && <span>Cliente #{pedido.userId}</span>}
                 <span>{formatDate(pedido.fecha)}</span>
               </div>
             </div>

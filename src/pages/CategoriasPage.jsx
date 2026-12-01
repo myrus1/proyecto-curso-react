@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../componentes/layout/Layout';
 import { getProducts } from '../api/api';
+import { getFriendlyError } from '../utils/errors';
 
 const CategoriasPage = () => {
   const [categorias, setCategorias] = useState([]);
@@ -33,7 +34,7 @@ const CategoriasPage = () => {
       })
       .catch((err) => {
         if (activo) {
-          setError(err.message);
+          setError(getFriendlyError(err, 'No pudimos cargar las categorías.'));
         }
       })
       .finally(() => {
@@ -54,8 +55,7 @@ const CategoriasPage = () => {
           <div>
             <h1 className="page-title">Categorías</h1>
             <p className="page-subtitle">
-              Se calculan a partir de los productos cargados en la API. Elegí una
-              para ver el catálogo filtrado.
+              Explorá el catálogo por rubro y encontrá lo que buscás más rápido.
             </p>
           </div>
         </div>
@@ -64,17 +64,14 @@ const CategoriasPage = () => {
 
         {error && (
           <div className="alert alert--error" role="alert">
-            No se pudieron cargar las categorías: {error}
+            {error}
           </div>
         )}
 
         {!cargando && !error && categorias.length === 0 && (
           <div className="empty-state">
-            <h2>Todavía no hay categorías</h2>
-            <p>Creá un producto desde la administración para empezar.</p>
-            <Link to="/admin" className="btn btn--primary">
-              Ir a administración
-            </Link>
+            <h2>Todavía no hay productos disponibles</h2>
+            <p>Volvé pronto, estamos preparando el catálogo.</p>
           </div>
         )}
 

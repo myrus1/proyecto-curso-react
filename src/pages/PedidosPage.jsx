@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../componentes/layout/Layout';
 import OrderList from '../componentes/OrderList/OrderList';
 import { getOrdersByUser } from '../api/api';
+import { getFriendlyError } from '../utils/errors';
 import { useUser } from '../context/UserContext';
 
 const PedidosPage = () => {
@@ -24,7 +25,7 @@ const PedidosPage = () => {
       })
       .catch((err) => {
         if (activo) {
-          setError(err.message);
+          setError(getFriendlyError(err, 'No pudimos cargar tus pedidos.'));
         }
       })
       .finally(() => {
@@ -45,7 +46,7 @@ const PedidosPage = () => {
           <div>
             <h1 className="page-title">Mis pedidos</h1>
             <p className="page-subtitle">
-              Historial del usuario #{userId} con estado, fecha, ítems y total.
+              Consultá el estado y el detalle de tus compras.
             </p>
           </div>
           <button
@@ -61,7 +62,7 @@ const PedidosPage = () => {
 
         {error && (
           <div className="alert alert--error" role="alert">
-            No se pudo cargar el historial: {error}
+            {error}
           </div>
         )}
 

@@ -7,14 +7,18 @@ const UsuarioPage = () => {
   const { userId, setUserId } = useUser();
   const [valor, setValor] = useState(String(userId));
   const [mensaje, setMensaje] = useState(null);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    setMensaje(null);
+    setError(null);
+
     if (setUserId(valor)) {
-      setMensaje(`Usuario activo actualizado a #${Number(valor)}.`);
+      setMensaje(`Listo. Ahora estás viendo la cuenta del cliente #${Number(valor)}.`);
     } else {
-      setMensaje('Ingresá un ID de usuario entero mayor a cero.');
+      setError('Ingresá un número de cliente válido (mayor a cero).');
     }
   };
 
@@ -23,22 +27,21 @@ const UsuarioPage = () => {
       <div className="container page">
         <div className="page-head">
           <div>
-            <h1 className="page-title">Usuario</h1>
+            <h1 className="page-title">Mi cuenta</h1>
             <p className="page-subtitle">
-              El backend identifica al usuario solo por su ID. Elegí uno para
-              consultar su historial de pedidos y crear compras a su nombre.
+              Consultá tus compras y seguí el estado de cada pedido.
             </p>
           </div>
         </div>
 
         <div className="form-card" style={{ maxWidth: '520px' }}>
           <p className="muted" style={{ marginBottom: '1rem' }}>
-            Usuario activo: <strong>#{userId}</strong>
+            Cliente actual: <strong>#{userId}</strong>
           </p>
 
           <form onSubmit={handleSubmit}>
             <div className="field">
-              <label htmlFor="user-id">ID de usuario</label>
+              <label htmlFor="user-id">Número de cliente</label>
               <input
                 id="user-id"
                 className="input"
@@ -57,16 +60,22 @@ const UsuarioPage = () => {
               </p>
             )}
 
+            {error && (
+              <p className="alert alert--error" role="alert" style={{ marginTop: '1rem' }}>
+                {error}
+              </p>
+            )}
+
             <div className="form-actions">
               <button type="submit" className="btn btn--primary">
-                Guardar usuario
+                Guardar
               </button>
               <button
                 type="button"
                 className="btn btn--secondary"
                 onClick={() => navigate('/pedidos')}
               >
-                Ver sus pedidos
+                Ver mis pedidos
               </button>
             </div>
           </form>

@@ -8,8 +8,8 @@ const Footer = () => {
           <div>
             <p className="footer-brand">TalentoShop</p>
             <p className="footer-text">
-              Tecnología con stock real, pedidos en línea y seguimiento de cada
-              compra. Un proyecto de e-commerce para el curso de Back-End Java.
+              Tecnología con disponibilidad actualizada, pedidos en línea y
+              seguimiento de cada compra.
             </p>
           </div>
 
@@ -26,7 +26,7 @@ const Footer = () => {
           <div>
             <p className="footer-title">Contacto</p>
             <div className="footer-links">
-              <a href="mailto:hola@talentoshop.example">hola@talentoshop.example</a>
+              <a href="mailto:contacto@talentoshop.com">contacto@talentoshop.com</a>
               <span>Lunes a viernes, 9 a 18 h</span>
               <span>Buenos Aires, Argentina</span>
             </div>
@@ -34,9 +34,7 @@ const Footer = () => {
         </div>
 
         <div className="footer-bottom">
-          <p>
-            © {new Date().getFullYear()} TalentoShop. Imágenes: Unsplash.
-          </p>
+          <p>© {new Date().getFullYear()} TalentoShop. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>

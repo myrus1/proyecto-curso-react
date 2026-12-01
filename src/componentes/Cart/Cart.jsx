@@ -2,7 +2,8 @@ import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from '../../context/CartContext';
 import { useUser } from '../../context/UserContext';
-import { createOrder, FALLBACK_IMAGE, getProducts } from '../../api/api';
+import { createOrder, FALLBACK_IMAGE, getProducts, STATUS_LABELS } from '../../api/api';
+import { getFriendlyError } from '../../utils/errors';
 import { formatPrice } from '../../utils/format';
 
 const Cart = () => {
@@ -23,7 +24,8 @@ const Cart = () => {
       <div className="empty-state">
         <h2>Pedido #{pedido.id} creado</h2>
         <p>
-          Total: {formatPrice(pedido.total)} · Estado: {pedido.estado}
+          Total: {formatPrice(pedido.total)} · Estado:{' '}
+          {STATUS_LABELS[pedido.estado] ?? pedido.estado}
         </p>
         <div className="form-actions" style={{ justifyContent: 'center' }}>
           <Link to="/pedidos" className="btn btn--primary">
@@ -95,7 +97,7 @@ const Cart = () => {
         setError(
           `El stock cambió para: ${sinStock
             .map((item) => item.nombre)
-            .join(', ')}. Ajustamos las cantidades; revisá el carrito y volvé a intentar.`
+            .join(', ')}. Actualizamos las cantidades; revisá el carrito y confirmá de nuevo.`
         );
         return;
       }
@@ -104,11 +106,7 @@ const Cart = () => {
       clearCart();
       setPedido(creado);
     } catch (err) {
-      setError(
-        err.status === 404
-          ? 'La API no encontró el recurso para crear el pedido (404). Verificá que el backend esté actualizado y corriendo en el puerto 8080.'
-          : err.message
-      );
+      setError(getFriendlyError(err, 'No pudimos crear el pedido. Intentá de nuevo.'));
     } finally {
       setEnviando(false);
     }
@@ -190,10 +188,6 @@ const Cart = () => {
           <span>Productos</span>
           <span>{carrito.reduce((total, item) => total + item.cantidad, 0)}</span>
         </div>
-        <div className="summary-row">
-          <span>Usuario</span>
-          <span>#{userId}</span>
-        </div>
 
         <div className="summary-total">
           <span>Total</span>
@@ -216,7 +210,7 @@ const Cart = () => {
         </button>
 
         <p className="muted" style={{ marginTop: '0.75rem', fontSize: '0.82rem' }}>
-          Al confirmar, el backend valida el stock y lo descuenta automáticamente.
+          Al confirmar, verificamos la disponibilidad y reservamos tus productos.
         </p>
       </aside>
     </div>

@@ -9,7 +9,7 @@ const CarritoPage = () => {
           <div>
             <h1 className="page-title">Carrito</h1>
             <p className="page-subtitle">
-              Confirmá el pedido para que el backend valide y descuente el stock.
+              Revisá tus productos y confirmá el pedido cuando estés listo.
             </p>
           </div>
         </div>
