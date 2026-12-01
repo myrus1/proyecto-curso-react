@@ -1,27 +1,43 @@
-import TeamCard from '../TeamCard/TeamCard';
-import styles from './Footer.module.css';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.container}>
-        <div className={styles.info}>
-          <h2>TalentoShop</h2>
-          <p>La mejor tecnología, a un clic de distancia.</p>
-          <p>Contacto: info@talentoshop.com</p>
-        </div>
-        
-        <div className={styles.team}>
-          <h3>Nuestro Equipo</h3>
-          <div className={styles.teamCards}>
-            <TeamCard nombre="Ana Gómez" puesto="CEO" email="ana@talentoshop.com" />
-            <TeamCard nombre="Luis Pérez" puesto="CTO" email="luis@talentoshop.com" />
-            <TeamCard nombre="María López" puesto="CMO" email="maria@talentoshop.com" />
+    <footer className="site-footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <p className="footer-brand">TalentoShop</p>
+            <p className="footer-text">
+              Tecnología con stock real, pedidos en línea y seguimiento de cada
+              compra. Un proyecto de e-commerce para el curso de Back-End Java.
+            </p>
+          </div>
+
+          <div>
+            <p className="footer-title">Tienda</p>
+            <div className="footer-links">
+              <Link to="/productos">Productos</Link>
+              <Link to="/categorias">Categorías</Link>
+              <Link to="/carrito">Carrito</Link>
+              <Link to="/pedidos">Mis pedidos</Link>
+            </div>
+          </div>
+
+          <div>
+            <p className="footer-title">Contacto</p>
+            <div className="footer-links">
+              <a href="mailto:hola@talentoshop.example">hola@talentoshop.example</a>
+              <span>Lunes a viernes, 9 a 18 h</span>
+              <span>Buenos Aires, Argentina</span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className={styles.copyright}>
-        <p>&copy; {new Date().getFullYear()} TalentoShop. Todos los derechos reservados.</p>
+
+        <div className="footer-bottom">
+          <p>
+            © {new Date().getFullYear()} TalentoShop. Imágenes: Unsplash.
+          </p>
+        </div>
       </div>
     </footer>
   );

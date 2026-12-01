@@ -1,11 +1,10 @@
 import Item from '../Item/Item';
-import styles from './ItemList.module.css';
 
 const ItemList = ({ productos }) => {
   return (
-    <div className={styles.grid}>
+    <div className="product-grid">
       {productos.map((producto) => (
-        <Item key={producto.id} {...producto} />
+        <Item key={producto.id} producto={producto} />
       ))}
     </div>
   );

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ItemDetail from '../ItemDetail/ItemDetail';
-import styles from './ItemDetailContainer.module.css';
+import { getProductById } from '../../api/api';
 
 const ItemDetailContainer = ({ id }) => {
   const [producto, setProducto] = useState(null);
@@ -8,41 +9,52 @@ const ItemDetailContainer = ({ id }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let activo = true;
+
     const fetchProducto = async () => {
       try {
-        const response = await fetch('/data/productos.json');
-        if (!response.ok) {
-          throw new Error('No se pudo cargar la información');
+        const data = await getProductById(id);
+        if (activo) {
+          setProducto(data);
         }
-        const data = await response.json();
-        const item = data.find((p) => p.id === parseInt(id));
-        
-        setTimeout(() => {
-          if (item) {
-            setProducto(item);
-          } else {
-            setError('Producto no encontrado');
-          }
-          setCargando(false);
-        }, 500);
       } catch (err) {
-        setError(err.message);
-        setCargando(false);
+        if (activo) {
+          setError(
+            err.status === 404
+              ? 'El producto solicitado no existe.'
+              : `No se pudo cargar el producto: ${err.message}`
+          );
+        }
+      } finally {
+        if (activo) {
+          setCargando(false);
+        }
       }
     };
 
     fetchProducto();
+    return () => {
+      activo = false;
+    };
   }, [id]);
 
-  return (
-    <div className={styles.container}>
-      {cargando && <p className={styles.loading}>Cargando detalle del producto...</p>}
-      
-      {error && <p className={styles.error}>{error}</p>}
-      
-      {!cargando && producto && <ItemDetail producto={producto} />}
-    </div>
-  );
+  if (cargando) {
+    return <p className="loading">Cargando producto…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="empty-state" role="alert">
+        <h2>Producto no disponible</h2>
+        <p>{error}</p>
+        <Link to="/productos" className="btn btn--primary">
+          Volver al catálogo
+        </Link>
+      </div>
+    );
+  }
+
+  return <ItemDetail producto={producto} />;
 };
 
 export default ItemDetailContainer;

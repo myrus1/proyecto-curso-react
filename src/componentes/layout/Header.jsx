@@ -1,12 +1,14 @@
-import Navbar from './Navbar';
-import styles from './Header.module.css';
 import { Link } from 'react-router-dom';
+import Navbar from './Navbar';
 
 const Header = () => {
   return (
-    <header className={styles.header}>
-      <div className={styles.container}>
-        <Link to="/" className={styles.logo}>
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link to="/" className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            TS
+          </span>
           TalentoShop
         </Link>
         <Navbar />

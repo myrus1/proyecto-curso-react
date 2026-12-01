@@ -7,7 +7,9 @@ const ProductoDetallePage = () => {
 
   return (
     <Layout>
-      <ItemDetailContainer id={id} />
+      <div className="container page">
+        <ItemDetailContainer id={id} />
+      </div>
     </Layout>
   );
 };

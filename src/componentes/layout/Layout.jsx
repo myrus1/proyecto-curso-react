@@ -4,8 +4,13 @@ import Footer from './Footer';
 const Layout = ({ children }) => {
   return (
     <>
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Header />
-      <main style={{ minHeight: '80vh', padding: '2rem 0' }}>{children}</main>
+      <main id="contenido" className="site-main">
+        {children}
+      </main>
       <Footer />
     </>
   );
