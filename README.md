@@ -35,7 +35,7 @@ VITE_API_URL=http://localhost:8080
 
 | Sección | Qué incluye |
 | --- | --- |
-| Inicio | Hero, usuario activo y menú principal de 7 opciones |
+| Inicio | Hero y últimos productos incorporados al catálogo |
 | Productos | Listado desde la API, búsqueda por nombre o ID y filtro por categoría |
 | Detalle | Producto individual, stock disponible y selector de cantidad |
 | Categorías | Categorías derivadas de los productos, con conteo y stock |

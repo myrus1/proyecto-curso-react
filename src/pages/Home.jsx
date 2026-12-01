@@ -1,52 +1,39 @@
-import { useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../componentes/layout/Layout';
-import { CartContext } from '../context/CartContext';
-import { useUser } from '../context/UserContext';
-
-const menu = [
-  {
-    to: '/productos',
-    titulo: 'Productos',
-    texto: 'Explorá el catálogo, buscá por nombre o ID y mirá el detalle.',
-  },
-  {
-    to: '/categorias',
-    titulo: 'Categorías',
-    texto: 'Computación, celulares, audio y más, agrupados por rubro.',
-  },
-  {
-    to: '/carrito',
-    titulo: 'Carrito',
-    texto: 'Revisá cantidades y confirmá el pedido con validación de stock.',
-  },
-  {
-    to: '/pedidos',
-    titulo: 'Pedidos',
-    texto: 'Consultá tu historial con estado, fecha, ítems y total.',
-  },
-  {
-    to: '/admin',
-    titulo: 'Administración',
-    texto: 'Alta, edición y baja de productos, pedidos y stock bajo.',
-  },
-  {
-    to: '/usuario',
-    titulo: 'Usuario',
-    texto: 'Cambiá el ID de usuario activo para probar distintos historiales.',
-  },
-];
+import ItemList from '../componentes/ItemList/ItemList';
+import { getProducts } from '../api/api';
 
 const Home = () => {
-  const { userId, logout } = useUser();
-  const { clearCart } = useContext(CartContext);
-  const navigate = useNavigate();
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
 
-  const handleSalir = () => {
-    logout();
-    clearCart();
-    navigate('/');
-  };
+  useEffect(() => {
+    let activo = true;
+
+    getProducts()
+      .then((data) => {
+        if (activo) {
+          // Los últimos productos cargados son los de id más alto.
+          setProductos([...data].sort((a, b) => b.id - a.id).slice(0, 4));
+        }
+      })
+      .catch((err) => {
+        if (activo) {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (activo) {
+          setCargando(false);
+        }
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   return (
     <Layout>
@@ -60,13 +47,9 @@ const Home = () => {
               compra valida el stock, lo descuenta y queda registrada en tu
               historial con su estado.
             </p>
-            <p className="hero-fact">Usuario activo: #{userId}</p>
             <div className="hero-actions">
               <Link to="/productos" className="btn btn--primary">
-                Ver productos
-              </Link>
-              <Link to="/pedidos" className="btn btn--secondary">
-                Mis pedidos
+                Ver catálogo completo
               </Link>
             </div>
           </div>
@@ -84,34 +67,37 @@ const Home = () => {
         <div className="container">
           <div className="section-head">
             <div>
-              <h2 className="section-title">Menú principal</h2>
+              <h2 className="section-title">Últimos productos</h2>
               <p className="section-subtitle">
-                Las siete opciones del proyecto: catálogo, categorías, carrito,
-                pedidos, administración, usuario y salir.
+                Las últimas incorporaciones al catálogo.
               </p>
             </div>
+            <Link to="/productos" className="link">
+              Ver todos
+            </Link>
           </div>
 
-          <div className="menu-grid">
-            {menu.map((item) => (
-              <Link key={item.to} to={item.to} className="menu-card">
-                <span className="menu-card-title">{item.titulo}</span>
-                <span className="menu-card-text">{item.texto}</span>
+          {cargando && <p className="loading">Cargando productos…</p>}
+
+          {error && (
+            <div className="alert alert--error" role="alert">
+              No se pudieron cargar los últimos productos: {error}
+            </div>
+          )}
+
+          {!cargando && !error && productos.length === 0 && (
+            <div className="empty-state">
+              <h2>Todavía no hay productos</h2>
+              <p>Agregá el primero desde la administración.</p>
+              <Link to="/admin" className="btn btn--primary">
+                Ir a administración
               </Link>
-            ))}
+            </div>
+          )}
 
-            <button
-              type="button"
-              className="menu-card"
-              onClick={handleSalir}
-              style={{ textAlign: 'left', cursor: 'pointer' }}
-            >
-              <span className="menu-card-title">Salir</span>
-              <span className="menu-card-text">
-                Cerrá la sesión del usuario activo y vaciá el carrito.
-              </span>
-            </button>
-          </div>
+          {!cargando && !error && productos.length > 0 && (
+            <ItemList productos={productos} />
+          )}
         </div>
       </section>
     </Layout>

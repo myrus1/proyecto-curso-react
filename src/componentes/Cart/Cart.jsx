@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from '../../context/CartContext';
 import { useUser } from '../../context/UserContext';
-import { createOrder, FALLBACK_IMAGE } from '../../api/api';
+import { createOrder, FALLBACK_IMAGE, getProducts } from '../../api/api';
 import { formatPrice } from '../../utils/format';
 
 const Cart = () => {
@@ -41,7 +41,13 @@ const Cart = () => {
     return (
       <div className="empty-state">
         <h2>Tu carrito está vacío</h2>
-        <p>Parece que todavía no agregaste productos.</p>
+        {error ? (
+          <p className="alert alert--error" role="alert" style={{ marginBottom: '1.25rem' }}>
+            {error}
+          </p>
+        ) : (
+          <p>Parece que todavía no agregaste productos.</p>
+        )}
         <Link to="/productos" className="btn btn--primary">
           Ir a productos
         </Link>
@@ -58,11 +64,52 @@ const Cart = () => {
     setError(null);
 
     try {
+      // El carrito se guarda en localStorage, por lo que puede quedar
+      // desactualizado si un producto se eliminó o cambió su stock.
+      const productos = await getProducts();
+      const catalogo = new Map(productos.map((producto) => [producto.id, producto]));
+
+      const faltantes = carrito.filter((item) => !catalogo.has(item.id));
+      if (faltantes.length > 0) {
+        faltantes.forEach((item) => removeFromCart(item.id));
+        setError(
+          `Estos productos ya no están disponibles y se quitaron del carrito: ${faltantes
+            .map((item) => item.nombre)
+            .join(', ')}. Revisá el carrito y volvé a intentar.`
+        );
+        return;
+      }
+
+      const sinStock = carrito.filter(
+        (item) => catalogo.get(item.id).stock < item.cantidad
+      );
+      if (sinStock.length > 0) {
+        sinStock.forEach((item) => {
+          const stockActual = catalogo.get(item.id).stock;
+          if (stockActual > 0) {
+            updateQuantity(item.id, stockActual);
+          } else {
+            removeFromCart(item.id);
+          }
+        });
+        setError(
+          `El stock cambió para: ${sinStock
+            .map((item) => item.nombre)
+            .join(', ')}. Ajustamos las cantidades; revisá el carrito y volvé a intentar.`
+        );
+        return;
+      }
+
       const creado = await createOrder(userId, carrito);
       clearCart();
       setPedido(creado);
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.status === 404
+          ? 'La API no encontró el recurso para crear el pedido (404). Verificá que el backend esté actualizado y corriendo en el puerto 8080.'
+          : err.message
+      );
+    } finally {
       setEnviando(false);
     }
   };
